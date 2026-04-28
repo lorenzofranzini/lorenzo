@@ -3,179 +3,180 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Neon Pong - Liceo Classico Edition</title>
+    <title>Neon Pong - Hard Mode</title>
+
     <style>
         body {
             margin: 0;
-            padding: 0;
             display: flex;
             justify-content: center;
             align-items: center;
             height: 100vh;
-            background: radial-gradient(circle, #1a1a2e, #16213e);
+            background: radial-gradient(circle, #0f0c29, #302b63, #24243e);
             color: white;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            overflow: hidden;
+            font-family: Arial, sans-serif;
         }
 
         #game-container {
-            position: relative;
             text-align: center;
         }
 
         canvas {
-            border: 4px solid #4ecca3;
+            border: 4px solid #00f5ff;
             border-radius: 15px;
-            box-shadow: 0 0 20px rgba(78, 204, 163, 0.5);
-            background-color: #0f3460;
+            box-shadow: 0 0 25px rgba(0, 245, 255, 0.7);
+            background-color: #0a0a1a;
         }
 
         h1 {
-            margin-bottom: 10px;
-            text-transform: uppercase;
-            letter-spacing: 3px;
-            text-shadow: 0 0 10px #4ecca3;
+            text-shadow: 0 0 15px #ff00ff;
         }
 
         .instructions {
-            margin-top: 10px;
-            font-size: 0.9em;
-            color: #95a5a6;
+            color: #ccc;
         }
     </style>
 </head>
+
 <body>
 
-    <div id="game-container">
-        <h1>Neon Pong</h1>
-        <canvas id="pongCanvas" width="800" height="400"></canvas>
-        <p class="instructions">Usa il <b>Mouse</b> per muovere la racchetta</p>
-    </div>
+<div id="game-container">
+    <h1>Neon Pong - Hard Mode</h1>
+    <canvas id="pongCanvas" width="800" height="400"></canvas>
+    <p class="instructions">Muovi il mouse per giocare</p>
+</div>
 
-    <script>
-        const canvas = document.getElementById("pongCanvas");
-        const ctx = canvas.getContext("2d");
+<script>
+const canvas = document.getElementById("pongCanvas");
+const ctx = canvas.getContext("2d");
 
-        // Configurazione Oggetti
-        const paddleWidth = 10, paddleHeight = 80;
-        const ballRadius = 8;
+const paddleWidth = 10, paddleHeight = 80;
+const ballRadius = 8;
 
-        const player = { x: 0, y: canvas.height/2 - paddleHeight/2, score: 0 };
-        const ai = { x: canvas.width - paddleWidth, y: canvas.height/2 - paddleHeight/2, score: 0 };
-        const ball = { x: canvas.width/2, y: canvas.height/2, dx: 4, dy: 4, speed: 5 };
+const player = { x: 0, y: canvas.height/2 - paddleHeight/2, score: 0 };
+const ai = { x: canvas.width - paddleWidth, y: canvas.height/2 - paddleHeight/2, score: 0 };
 
-        // Ascolta il movimento del mouse
-        canvas.addEventListener("mousemove", (e) => {
-            let rect = canvas.getBoundingClientRect();
-            player.y = e.clientY - rect.top - paddleHeight / 2;
-        });
+// Palla più veloce
+const ball = { x: canvas.width/2, y: canvas.height/2, dx: 5, dy: 5, speed: 6 };
 
-        function drawRect(x, y, w, h, color) {
-            ctx.fillStyle = color;
-            ctx.shadowBlur = 10;
-            ctx.shadowColor = color;
-            ctx.fillRect(x, y, w, h);
-            ctx.shadowBlur = 0; // Reset per non appesantire tutto
-        }
+// Movimento mouse
+canvas.addEventListener("mousemove", (e) => {
+    let rect = canvas.getBoundingClientRect();
+    player.y = e.clientY - rect.top - paddleHeight / 2;
+});
 
-        function drawCircle(x, y, r, color) {
-            ctx.fillStyle = color;
-            ctx.shadowBlur = 15;
-            ctx.shadowColor = color;
-            ctx.beginPath();
-            ctx.arc(x, y, r, 0, Math.PI * 2, false);
-            ctx.fill();
-            ctx.shadowBlur = 0;
-        }
+// Disegno
+function drawRect(x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.shadowBlur = 10;
+    ctx.shadowColor = color;
+    ctx.fillRect(x, y, w, h);
+    ctx.shadowBlur = 0;
+}
 
-        function drawText(text, x, y) {
-            ctx.fillStyle = "#4ecca3";
-            ctx.font = "45px Arial";
-            ctx.fillText(text, x, y);
-        }
+function drawCircle(x, y, r, color) {
+    ctx.fillStyle = color;
+    ctx.shadowBlur = 15;
+    ctx.shadowColor = color;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+}
 
-        function resetBall() {
-            ball.x = canvas.width / 2;
-            ball.y = canvas.height / 2;
-            ball.speed = 5;
-            ball.dx = -ball.dx; // Cambia direzione a chi ha segnato
-        }
+function drawText(text, x, y) {
+    ctx.fillStyle = "#00f5ff";
+    ctx.font = "45px Arial";
+    ctx.fillText(text, x, y);
+}
 
-        function update() {
-            // Movimento palla
-            ball.x += ball.dx;
-            ball.y += ball.dy;
+// Reset palla
+function resetBall() {
+    ball.x = canvas.width / 2;
+    ball.y = canvas.height / 2;
+    ball.speed = 6;
+    ball.dx = -ball.dx;
+}
 
-            // Rimbalzo pareti (sopra e sotto)
-            if (ball.y + ballRadius > canvas.height || ball.y - ballRadius < 0) {
-                ball.dy *= -1;
-            }
+// Collisione
+function detectCollision(b, p) {
+    return b.x + ballRadius > p.x &&
+           b.x - ballRadius < p.x + paddleWidth &&
+           b.y + ballRadius > p.y &&
+           b.y - ballRadius < p.y + paddleHeight;
+}
 
-            // Intelligenza Artificiale (molto semplice)
-            let aiLevel = 0.1; 
-            ai.y += (ball.y - (ai.y + paddleHeight / 2)) * aiLevel;
+// Update
+function update() {
+    ball.x += ball.dx;
+    ball.y += ball.dy;
 
-            // Controllo Collisioni Racchette
-            let paddle = (ball.x < canvas.width / 2) ? player : ai;
+    // Pareti
+    if (ball.y + ballRadius > canvas.height || ball.y - ballRadius < 0) {
+        ball.dy *= -1;
+    }
 
-            if (detectCollision(ball, paddle)) {
-                // Calcola dove la palla ha colpito la racchetta
-                let collidePoint = ball.y - (paddle.y + paddleHeight / 2);
-                collidePoint = collidePoint / (paddleHeight / 2);
-                
-                let angleRad = (Math.PI / 4) * collidePoint;
-                let direction = (ball.x < canvas.width / 2) ? 1 : -1;
+    // IA più difficile
+    let aiLevel = 0.25;
+    ai.y += (ball.y - (ai.y + paddleHeight / 2)) * aiLevel + (Math.random() - 0.5) * 4;
 
-                ball.dx = direction * ball.speed * Math.cos(angleRad);
-                ball.dy = ball.speed * Math.sin(angleRad);
-                
-                ball.speed += 0.2; // Aumenta velocità a ogni colpo
-            }
+    // Collisioni
+    let paddle = (ball.x < canvas.width / 2) ? player : ai;
 
-            // Punti
-            if (ball.x - ballRadius < 0) {
-                ai.score++;
-                resetBall();
-            } else if (ball.x + ballRadius > canvas.width) {
-                player.score++;
-                resetBall();
-            }
-        }
+    if (detectCollision(ball, paddle)) {
+        let collidePoint = ball.y - (paddle.y + paddleHeight / 2);
+        collidePoint /= (paddleHeight / 2);
 
-        function detectCollision(b, p) {
-            return b.x + bRadius() > p.x && b.x - bRadius() < p.x + paddleWidth &&
-                   b.y + bRadius() > p.y && b.y - bRadius() < p.y + paddleHeight;
-        }
+        let angleRad = (Math.PI / 4) * collidePoint;
+        let direction = (ball.x < canvas.width / 2) ? 1 : -1;
 
-        function bRadius() { return ballRadius; }
+        ball.dx = direction * ball.speed * Math.cos(angleRad);
+        ball.dy = ball.speed * Math.sin(angleRad);
 
-        function render() {
-            // Pulisci Canvas
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        // Più difficile: accelera di più
+        ball.speed += 0.35;
+    }
 
-            // Disegna linea centrale
-            ctx.setLineDash([10, 10]);
-            ctx.strokeStyle = "rgba(255,255,255,0.1)";
-            ctx.beginPath();
-            ctx.moveTo(canvas.width/2, 0);
-            ctx.lineTo(canvas.width/2, canvas.height);
-            ctx.stroke();
+    // Punti
+    if (ball.x - ballRadius < 0) {
+        ai.score++;
+        resetBall();
+    } else if (ball.x + ballRadius > canvas.width) {
+        player.score++;
+        resetBall();
+    }
+}
 
-            // Disegna elementi
-            drawText(player.score, canvas.width / 4, 60);
-            drawText(ai.score, 3 * canvas.width / 4, 60);
-            drawRect(player.x, player.y, paddleWidth, paddleHeight, "#4ecca3");
-            drawRect(ai.x, ai.y, paddleWidth, paddleHeight, "#e94560");
-            drawCircle(ball.x, ball.y, ballRadius, "#fff");
-        }
+// Render
+function render() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        function game() {
-            update();
-            render();
-        }
+    // Linea centrale
+    ctx.setLineDash([10, 10]);
+    ctx.strokeStyle = "rgba(255,255,255,0.1)";
+    ctx.beginPath();
+    ctx.moveTo(canvas.width/2, 0);
+    ctx.lineTo(canvas.width/2, canvas.height);
+    ctx.stroke();
 
-        // Loop a 60fps
-        setInterval(game, 1000/60);
-    </script>
+    // Punteggio
+    drawText(player.score, canvas.width / 4, 60);
+    drawText(ai.score, 3 * canvas.width / 4, 60);
+
+    // Oggetti
+    drawRect(player.x, player.y, paddleWidth, paddleHeight, "#00f5ff");
+    drawRect(ai.x, ai.y, paddleWidth, paddleHeight, "#ff00ff");
+    drawCircle(ball.x, ball.y, ballRadius, "#ffff00");
+}
+
+// Loop
+function game() {
+    update();
+    render();
+}
+
+setInterval(game, 1000/60);
+</script>
+
 </body>
 </html>
